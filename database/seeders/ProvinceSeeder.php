@@ -9,8 +9,8 @@ class ProvinceSeeder extends Seeder
 {
     public function run(): void
     {
-        Province::create(['code' => 'NTB', 'name' => 'Nusa Tenggara Barat']); 
-        Province::create(['code' => 'NTT', 'name' => 'Nusa Tenggara Timur']);
-        Province::create(['code' => 'SUMUT', 'name' => 'SUMATERA UTARA']);
+        Province::firstOrCreate(['code' => 'NTB'], ['name' => 'Nusa Tenggara Barat']);
+        Province::firstOrCreate(['code' => 'NTT'], ['name' => 'Nusa Tenggara Timur']);
+        Province::firstOrCreate(['code' => 'SUMUT'], ['name' => 'SUMATERA UTARA']);
     }
 }
