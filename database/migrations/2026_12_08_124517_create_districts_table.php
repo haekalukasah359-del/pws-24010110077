@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('districts', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('city_id')->constrained();
+            $table->string('code', 10)->unique();
+            $table->string('name', 100);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -25,3 +29,4 @@ return new class extends Migration
         Schema::dropIfExists('districts');
     }
 };
+
