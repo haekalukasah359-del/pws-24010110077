@@ -26,3 +26,21 @@ Dua digit terakhir NIM = 77
 | POST | /api/districts | Tambah kecamatan |
 | PUT/PATCH | /api/districts/1 | Ubah kecamatan |
 | DELETE | /api/districts/1 | Hapus kecamatan |
+
+## Tugas 3: JWT dan Hak Akses
+
+### Tabel hak akses
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST/PUT/PATCH/DELETE /api/provinces | 401 | 403 | 403 | boleh |
+| POST/PUT/PATCH/DELETE /api/cities dan /api/districts | 401 | 403 | boleh | boleh |
+| POST /api/cities/{id}/restore dan /api/districts/{id}/restore | 401 | 403 | 403 | boleh |
+
+### Contoh restore berhasil (200)
+POST /api/cities/6/restore (token admin)
+{ "data": { "id": 6, "province_id": 1, "code": "99.99", "name": "Kota Uji", ... } }
+
+### Contoh restore ditolak (409)
+POST /api/cities/7/restore (token admin, provinsi masih terhapus)
+{ "message": "Province is deleted." }
