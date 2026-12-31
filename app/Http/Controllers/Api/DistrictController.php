@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\DistrictRequest;
 use App\Http\Resources\DistrictResource;
 use App\Models\City;
 use App\Models\District;
+use App\Http\Controllers\Controller;
 
 class DistrictController extends Controller
 {

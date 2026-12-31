@@ -56,13 +56,18 @@ return [
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
         'description' => <<<'MD'
-        REST API data province untuk praktikum Pemrograman Web Service.
+        API data wilayah: provinsi, kota, dan kecamatan.
 
-        **Autentikasi:** login di `POST /auth/login`, lalu kirim token di header
-        `Authorization: Bearer <access_token>`. Token berlaku 60 menit.
+        ## Cara login
+        Kirim `POST /api/login` (email dan password), lalu pakai token sebagai `Authorization: Bearer {token}`.
 
-        **Hak akses:** semua user yang login boleh membaca. Menambah, mengubah,
-        dan menghapus province hanya untuk admin.
+        ## Hak akses
+        | Endpoint | user | operator | admin |
+        |---|---|---|---|
+        | GET semua endpoint wilayah | ✓ | ✓ | ✓ |
+        | Tulis provinsi | ✗ | ✗ | ✓ |
+        | Tulis kota dan kecamatan | ✗ | ✓ | ✓ |
+        | Restore kota dan kecamatan | ✗ | ✗ | ✓ |
         MD,
     ],
 
@@ -207,7 +212,7 @@ return [
      *     ],
      * ],
      */
-    // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-        'security_strategy' =>
-        \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+    'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+    //'security_strategy' => null,
+
 ];

@@ -3,7 +3,7 @@
     "info": {
         "title": "Web service",
         "version": "0.0.1",
-        "description": "REST API data province untuk praktikum Pemrograman Web Service.\n\n**Autentikasi:** login di `POST /auth/login`, lalu kirim token di header\n`Authorization: Bearer <access_token>`. Token berlaku 60 menit.\n\n**Hak akses:** semua user yang login boleh membaca. Menambah, mengubah,\ndan menghapus province hanya untuk admin."
+        "description": "API data wilayah: provinsi, kota, dan kecamatan.\n\n## Cara login\nKirim `POST /api/login` (email dan password), lalu pakai token sebagai `Authorization: Bearer {token}`.\n\n## Hak akses\n| Endpoint | user | operator | admin |\n|---|---|---|---|\n| GET semua endpoint wilayah | \u2713 | \u2713 | \u2713 |\n| Tulis provinsi | \u2717 | \u2717 | \u2713 |\n| Tulis kota dan kecamatan | \u2717 | \u2713 | \u2713 |\n| Restore kota dan kecamatan | \u2717 | \u2717 | \u2713 |"
     },
     "servers": [
         {
@@ -218,6 +218,7 @@
         "/provinces/{province}/cities": {
             "get": {
                 "operationId": "city.byProvince",
+                "summary": "GET /provinces/{province}/cities",
                 "tags": [
                     "City"
                 ],
@@ -384,8 +385,21 @@
         "/cities": {
             "get": {
                 "operationId": "cities.index",
+                "description": "Menampilkan kota dengan paginasi. Boleh diakses semua peran yang sudah login.",
+                "summary": "Daftar kota",
                 "tags": [
                     "City"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Nomor halaman.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -534,6 +548,8 @@
             },
             "post": {
                 "operationId": "cities.store",
+                "description": "Hanya untuk admin dan operator.",
+                "summary": "Tambah kota",
                 "tags": [
                     "City"
                 ],
@@ -542,7 +558,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/CityRequest"
+                                "$ref": "#/components/schemas/StoreCityRequest"
                             }
                         }
                     }
@@ -693,6 +709,8 @@
             },
             "delete": {
                 "operationId": "cities.destroy",
+                "description": "Hanya untuk admin dan operator. Ditolak jika kota masih memiliki kecamatan.",
+                "summary": "Hapus kota",
                 "tags": [
                     "City"
                 ],
@@ -712,18 +730,14 @@
                         "description": "No content"
                     },
                     "409": {
-                        "description": "An error",
+                        "description": "Kota masih memiliki kecamatan.",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "City still has districts."
-                                            ]
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -748,6 +762,7 @@
         "/cities/{id}/restore": {
             "post": {
                 "operationId": "city.restore",
+                "summary": "Tugas 3: memulihkan city yang sudah dihapus (soft delete)",
                 "tags": [
                     "City"
                 ],
@@ -781,18 +796,14 @@
                         }
                     },
                     "409": {
-                        "description": "An error",
+                        "description": "Province is deleted.",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "Province is deleted."
-                                            ]
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -807,6 +818,24 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "description": "Data not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1710,7 +1739,7 @@
             },
             "delete": {
                 "operationId": "provinces.destroy",
-                "description": "Hanya untuk admin. Data tidak benar-benar dihapus (soft delete).",
+                "description": "Hanya untuk admin. Ditolak jika province masih memiliki kota.",
                 "summary": "Hapus province",
                 "tags": [
                     "Province"
@@ -1729,6 +1758,24 @@
                 "responses": {
                     "204": {
                         "description": "No content"
+                    },
+                    "409": {
+                        "description": "Province still has cities.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -1951,6 +1998,28 @@
                     "update_at"
                 ],
                 "title": "ProvinceResource"
+            },
+            "StoreCityRequest": {
+                "type": "object",
+                "properties": {
+                    "province_id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "province_id",
+                    "code",
+                    "name"
+                ],
+                "title": "StoreCityRequest"
             },
             "UserResource": {
                 "type": "object",

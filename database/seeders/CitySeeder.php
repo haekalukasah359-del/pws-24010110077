@@ -5,9 +5,11 @@ namespace Database\Seeders;
 use App\Models\City;
 use App\Models\Province;
 use Illuminate\Database\Seeder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class CitySeeder extends Seeder
 {
+    use WithoutModelEvents;
     public function run(): void
     {
         $province = Province::where('code', 'SUMUT')->firstOr(); // ganti kode provinsi Anda
@@ -24,3 +26,5 @@ class CitySeeder extends Seeder
         }
     }
 }
+
+

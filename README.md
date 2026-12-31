@@ -27,6 +27,13 @@ Dua digit terakhir NIM = 77
 | PUT/PATCH | /api/districts/1 | Ubah kecamatan |
 | DELETE | /api/districts/1 | Hapus kecamatan |
 
+
+
+
+
+
+
+
 ## Tugas 3: JWT dan Hak Akses
 
 ### Tabel hak akses
@@ -44,3 +51,20 @@ POST /api/cities/6/restore (token admin)
 ### Contoh restore ditolak (409)
 POST /api/cities/7/restore (token admin, provinsi masih terhapus)
 { "message": "Province is deleted." }
+
+
+
+
+
+
+
+## Tugas 4 – Audit Log, Dokumentasi, dan Test
+
+### Contoh baris audit log (city.updated)
+
+```json
+{"message":"city.created","context":{"user_id":null,"id":1,"changes":{"province_id":{"old":null,"new":1},"code":{"old":null,"new":"1201"},"name":{"old":null,"new":"Kabupaten Tapanuli Tengah"}}},"level":200,"level_name":"INFO","channel":"testing","datetime":"2026-12-31T06:24:04.056223+00:00","extra":{}}
+
+```
+### Hasil php artisan test
+![test hijau](docs/test-hijau.png)
