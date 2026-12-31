@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\LogApiRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? null : '/login'
         );
+
+        // Catat setiap request ke /api, termasuk endpoint yang tidak ada
+        $middleware->append(LogApiRequest::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -31,8 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
             if ($request->is('api/*')) {
                 $message = match (true) {
-                    $e->getPrevious() instanceof ModelNotFoundException
-                        => 'Data not found.',
+                    $e->getPrevious() instanceof ModelNotFoundException => 'Data not found.',
                     $e instanceof NotFoundHttpException => 'Endpoint not found.',
                     default => $e->getMessage(),
                 };
